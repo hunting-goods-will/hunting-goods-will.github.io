@@ -1,849 +1,470 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Samuel Edwards — Mechanical Engineering</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet" />
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Samuel Edwards · Robotics and Controls</title>
+<meta name="description" content="Samuel Edwards, mechanical engineering and mathematics student at UTEP. Robot hardware, real-time control, and safety systems.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Samuel Edwards · Robotics and Controls">
+<meta property="og:description" content="Powered exoskeleton, terrain-adaptive rover, actuator fault control, and more.">
+<meta property="og:image" content="https://hunting-goods-will.github.io/media/og.jpg">
+<meta property="og:url" content="https://hunting-goods-will.github.io/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23111'/%3E%3Ctext x='16' y='21' font-family='Helvetica,Arial' font-size='14' fill='%23fafaf9' text-anchor='middle'%3ESE%3C/text%3E%3C/svg%3E">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&family=Geist+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a quiet monochrome monograph. White space and hairline rules carry the structure;
+   colour comes only from the work itself (video, CAD, plots). Mono is reserved for measured values. */
+:root {
+  --bg: #fafaf9;
+  --ink: #111111;
+  --ink-2: #3b3b3b;
+  --muted: #77777a;
+  --line: #e4e4e1;
+  --fill: #f0f0ee;
+  --plate: #ffffff;
+  --sans: "Geist", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --wrap: 1200px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0b0b0c; --ink: #ececea; --ink-2: #c4c4c1; --muted: #8a8a88; --line: #242426;
+    --fill: #151517; --plate: #f4f4f2; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0b0b0c; --ink: #ececea; --ink-2: #c4c4c1; --muted: #8a8a88; --line: #242426;
+  --fill: #151517; --plate: #f4f4f2; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body {
+  background: var(--bg); color: var(--ink);
+  font: 400 1rem/1.65 var(--sans);
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+h1, h2, h3 { margin: 0; font-weight: 400; text-wrap: balance; letter-spacing: -0.02em; }
+p { margin: 0; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+a:hover { text-decoration-color: var(--muted); }
+:focus-visible { outline: 1px solid var(--ink); outline-offset: 4px; }
+.wrap {
+  max-width: var(--wrap); margin: 0 auto;
+  padding-left: max(20px, env(safe-area-inset-left, 0px));
+  padding-right: max(20px, env(safe-area-inset-right, 0px));
+}
+.label { font: 400 .72rem/1.5 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.arrow::after { content: " ↗"; font-family: var(--mono); font-size: .85em; }
+
+/* header */
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-block: 16px; }
+.brand { font-size: .95rem; font-weight: 500; letter-spacing: -0.01em; text-decoration: none; }
+.nav { display: flex; gap: 28px; font-size: .9rem; }
+.nav a { text-decoration: none; color: var(--muted); }
+.nav a:hover { color: var(--ink); }
+@media (max-width: 560px) { .nav { gap: 18px; } .nav .opt { display: none; } }
+
+/* hero */
+.hero .wrap {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 360px); gap: 64px; align-items: end;
+  padding-block: 96px 80px;
+}
+.hero h1 { font-size: clamp(3rem, 8vw, 6.25rem); font-weight: 400; line-height: .95; letter-spacing: -0.045em; margin-top: 20px; }
+.hero .lede { font-size: clamp(1.1rem, 1.8vw, 1.35rem); line-height: 1.5; color: var(--ink-2); max-width: 30ch; margin-top: 32px; font-weight: 300; }
+.meta { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 6px 40px; margin-top: 40px; }
+.meta div { display: grid; gap: 2px; }
+.meta span:last-child { font-size: .92rem; }
+.hero .links { display: flex; flex-wrap: wrap; gap: 12px 28px; margin-top: 40px; font-size: .95rem; }
+.hero figure video { aspect-ratio: 3 / 4; object-fit: cover; }
+@media (max-width: 820px) {
+  .hero .wrap { grid-template-columns: 1fr; gap: 48px; padding-block: 56px 48px; }
+  .hero figure { max-width: 320px; }
+  .meta { grid-template-columns: 1fr 1fr; }
+}
+
+/* sections */
+section { scroll-margin-top: 72px; }
+.sec { border-top: 1px solid var(--line); }
+.sec-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 16px; padding-block: 72px 40px; }
+.sec-head h2 { font-size: clamp(1.75rem, 3.6vw, 2.75rem); letter-spacing: -0.035em; }
+
+figure { margin: 0; min-width: 0; }
+figure img, figure video { display: block; width: 100%; max-width: 100%; height: auto; background: var(--fill); }
+figure.plate img { background: var(--plate); padding: 16px; border: 1px solid var(--line); }
+figcaption { margin-top: 10px; font: 400 .75rem/1.5 var(--mono); color: var(--muted); }
+
+/* featured projects */
+.feature { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 64px; padding-block: 0 96px; }
+.feature + .feature { border-top: 1px solid var(--line); padding-top: 72px; }
+.feature .media { display: grid; gap: 16px; align-content: start; }
+.feature .media .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.feature.wide { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+.feature.wide .media { order: 2; }
+@media (max-width: 900px) {
+  .feature, .feature.wide { grid-template-columns: 1fr; gap: 32px; }
+  .feature.wide .media { order: 0; }
+}
+.feature .meta-line { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+.feature h3 { font-size: clamp(1.6rem, 3vw, 2.3rem); line-height: 1.1; letter-spacing: -0.03em; margin-top: 14px; }
+.feature .what { font-size: 1.1rem; line-height: 1.55; color: var(--ink-2); font-weight: 300; margin-top: 18px; max-width: 52ch; }
+.block { margin-top: 28px; max-width: 58ch; }
+.block p { margin-top: 6px; color: var(--ink-2); }
+.feature .links { margin-top: 28px; font-size: .95rem; }
+
+/* spec table: measured values */
+.spec { margin: 32px 0 0; max-width: 58ch; border-top: 1px solid var(--ink); }
+.spec div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.spec dt { font-size: .88rem; color: var(--muted); }
+.spec dd { margin: 0; font: 400 .88rem/1.5 var(--mono); font-variant-numeric: tabular-nums; }
+@media (max-width: 460px) { .spec div { grid-template-columns: 1fr; gap: 2px; } }
+.tools { margin-top: 24px; font: 400 .75rem/1.6 var(--mono); color: var(--muted); }
+
+/* project index */
+.index { border-top: 1px solid var(--ink); margin-bottom: 24px; }
+.item { display: grid; grid-template-columns: 240px minmax(0, 1fr) minmax(0, 1fr); gap: 40px; padding-block: 32px; border-bottom: 1px solid var(--line); }
+.item .thumb { aspect-ratio: 4 / 3; background: var(--plate); border: 1px solid var(--line); overflow: hidden; }
+.item .thumb img, .item .thumb video { width: 100%; height: 100%; object-fit: contain; display: block; }
+.item .thumb.cover img { object-fit: cover; }
+.item h3 { font-size: 1.35rem; letter-spacing: -0.02em; margin-top: 8px; }
+.item .desc { margin-top: 12px; color: var(--ink-2); font-size: .97rem; max-width: 46ch; }
+.item .spec { margin-top: 0; }
+@media (max-width: 980px) {
+  .item { grid-template-columns: 180px minmax(0, 1fr); gap: 24px 28px; }
+  .item .side { grid-column: 2; }
+}
+@media (max-width: 600px) {
+  .item { grid-template-columns: 1fr; gap: 18px; }
+  .item .side { grid-column: auto; }
+  .item .thumb { max-width: 100%; }
+}
+details { margin-top: 16px; }
+summary { cursor: pointer; list-style: none; font: 400 .78rem/1.5 var(--mono); color: var(--ink); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--line); }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: " +"; }
+details[open] summary::after { content: " −"; }
+details .inner { display: grid; gap: 14px; margin-top: 14px; font-size: .93rem; color: var(--ink-2); }
+details .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+/* about */
+.about { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 64px; padding-bottom: 96px; }
+@media (max-width: 900px) { .about { grid-template-columns: 1fr; gap: 40px; } }
+.about .prose p { font-size: 1.15rem; line-height: 1.6; font-weight: 300; color: var(--ink-2); max-width: 52ch; }
+.about .prose p + p { margin-top: 18px; }
+.facts { border-top: 1px solid var(--ink); }
+.facts div { padding: 16px 0; border-bottom: 1px solid var(--line); display: grid; gap: 4px; }
+.facts p { font-size: .95rem; }
+
+/* contact */
+.contact .wrap { padding-block: 0 112px; }
+.email-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px 24px; }
+.email { font-size: clamp(1.5rem, 4.4vw, 3rem); letter-spacing: -0.035em; font-weight: 300; user-select: all; overflow-wrap: anywhere; }
+.copy { background: none; border: 0; padding: 0; font: 400 .78rem/1.5 var(--mono); color: var(--ink); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.copied { font: 400 .78rem/1.5 var(--mono); color: var(--muted); }
+.contact .links { display: flex; flex-wrap: wrap; gap: 12px 28px; margin-top: 32px; }
+footer { border-top: 1px solid var(--line); }
+footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding-block: 24px; font: 400 .72rem/1.5 var(--mono); color: var(--muted); }
+</style>
 
-    :root {
-      --navy:      #0B1628;
-      --card:      #112240;
-      --border:    #1A3A5C;
-      --teal:      #4ECDC4;
-      --teal-dim:  rgba(78,205,196,0.12);
-      --text:      #F0F4F8;
-      --muted:     #8BA7C0;
-      --font-display: 'Space Grotesk', sans-serif;
-      --font-body:    'Inter', sans-serif;
-    }
-
-    html { scroll-behavior: smooth; }
-
-    body {
-      background: var(--navy);
-      color: var(--text);
-      font-family: var(--font-body);
-      font-size: 16px;
-      line-height: 1.6;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    /* ── NAV ── */
-    nav {
-      position: fixed;
-      top: 0; left: 0; right: 0;
-      z-index: 100;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 1.1rem 2.5rem;
-      background: rgba(11,22,40,0.92);
-      backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .nav-logo {
-      font-family: var(--font-display);
-      font-weight: 700;
-      font-size: 1rem;
-      letter-spacing: 0.04em;
-      color: var(--teal);
-      text-decoration: none;
-    }
-
-    .nav-links {
-      display: flex;
-      gap: 2rem;
-      list-style: none;
-    }
-
-    .nav-links a {
-      font-family: var(--font-display);
-      font-size: 0.85rem;
-      font-weight: 500;
-      color: var(--muted);
-      text-decoration: none;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      transition: color 0.2s;
-    }
-
-    .nav-links a:hover { color: var(--teal); }
-
-    /* ── HERO ── */
-    #hero {
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      padding: 8rem 2.5rem 5rem;
-      max-width: 860px;
-      margin: 0 auto;
-    }
-
-    .hero-eyebrow {
-      font-family: var(--font-display);
-      font-size: 0.78rem;
-      font-weight: 600;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--teal);
-      margin-bottom: 1.4rem;
-    }
-
-    h1 {
-      font-family: var(--font-display);
-      font-size: clamp(2.4rem, 6vw, 4rem);
-      font-weight: 700;
-      line-height: 1.1;
-      letter-spacing: -0.02em;
-      color: var(--text);
-      margin-bottom: 1.5rem;
-    }
-
-    h1 em {
-      color: var(--teal);
-      font-style: normal;
-    }
-
-    .hero-sub {
-      font-size: 1.1rem;
-      color: var(--muted);
-      max-width: 580px;
-      margin-bottom: 2.8rem;
-      line-height: 1.7;
-    }
-
-    .hero-links {
-      display: flex;
-      gap: 1rem;
-      flex-wrap: wrap;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      padding: 0.7rem 1.4rem;
-      border-radius: 4px;
-      font-family: var(--font-display);
-      font-size: 0.875rem;
-      font-weight: 600;
-      text-decoration: none;
-      transition: all 0.2s;
-      letter-spacing: 0.02em;
-    }
-
-    .btn-primary {
-      background: var(--teal);
-      color: var(--navy);
-    }
-
-    .btn-primary:hover {
-      background: #3BB8B0;
-      transform: translateY(-1px);
-    }
-
-    .btn-outline {
-      border: 1px solid var(--border);
-      color: var(--muted);
-      background: transparent;
-    }
-
-    .btn-outline:hover {
-      border-color: var(--teal);
-      color: var(--teal);
-      transform: translateY(-1px);
-    }
-
-    /* ── SECTION WRAPPER ── */
-    .section {
-      padding: 5rem 2.5rem;
-      max-width: 860px;
-      margin: 0 auto;
-    }
-
-    .section-label {
-      font-family: var(--font-display);
-      font-size: 0.75rem;
-      font-weight: 600;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--teal);
-      margin-bottom: 0.6rem;
-    }
-
-    h2 {
-      font-family: var(--font-display);
-      font-size: clamp(1.5rem, 3vw, 2rem);
-      font-weight: 700;
-      letter-spacing: -0.01em;
-      color: var(--text);
-      margin-bottom: 2.5rem;
-    }
-
-    .divider {
-      border: none;
-      border-top: 1px solid var(--border);
-      margin: 0;
-    }
-
-    /* ── PROJECT CARDS ── */
-    .project-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 2.2rem;
-      margin-bottom: 1.5rem;
-      transition: border-color 0.2s;
-    }
-
-    .project-card:hover {
-      border-color: var(--teal);
-    }
-
-    .project-meta {
-      display: flex;
-      gap: 0.75rem;
-      flex-wrap: wrap;
-      margin-bottom: 1rem;
-    }
-
-    .tag {
-      font-family: var(--font-display);
-      font-size: 0.72rem;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--teal);
-      background: var(--teal-dim);
-      padding: 0.25rem 0.6rem;
-      border-radius: 3px;
-    }
-
-    .tag-muted {
-      color: var(--muted);
-      background: rgba(138,167,192,0.1);
-    }
-
-    h3 {
-      font-family: var(--font-display);
-      font-size: 1.25rem;
-      font-weight: 700;
-      color: var(--text);
-      margin-bottom: 0.5rem;
-      letter-spacing: -0.01em;
-    }
-
-    .project-role {
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-bottom: 1.1rem;
-    }
-
-    .project-body {
-      font-size: 0.95rem;
-      color: var(--muted);
-      line-height: 1.75;
-      margin-bottom: 1.4rem;
-    }
-
-    .project-body strong {
-      color: var(--text);
-      font-weight: 500;
-    }
-
-    /* ── INSTRUMENT PANEL (ORC metrics) ── */
-    .instrument-panel {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-      gap: 1px;
-      background: var(--border);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      overflow: hidden;
-      margin-bottom: 1.4rem;
-    }
-
-    .instrument {
-      background: var(--navy);
-      padding: 1rem 1.2rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.2rem;
-    }
-
-    .instrument-label {
-      font-family: var(--font-display);
-      font-size: 0.65rem;
-      font-weight: 600;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
-
-    .instrument-value {
-      font-family: var(--font-display);
-      font-size: 1.4rem;
-      font-weight: 700;
-      color: var(--teal);
-      letter-spacing: -0.02em;
-      opacity: 0;
-      transform: translateY(6px);
-      transition: opacity 0.5s ease, transform 0.5s ease;
-    }
-
-    .instrument-value.visible {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .instrument-sub {
-      font-size: 0.72rem;
-      color: var(--muted);
-    }
-
-    /* ── FINDINGS LIST ── */
-    .findings {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 0.6rem;
-    }
-
-    .findings li {
-      font-size: 0.9rem;
-      color: var(--muted);
-      padding-left: 1.2rem;
-      position: relative;
-      line-height: 1.6;
-    }
-
-    .findings li::before {
-      content: '→';
-      position: absolute;
-      left: 0;
-      color: var(--teal);
-      font-size: 0.8rem;
-    }
-
-    .findings li strong {
-      color: var(--text);
-      font-weight: 500;
-    }
-
-    /* ── SKILLS ── */
-    .skills-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 1.2rem;
-    }
-
-    .skill-group {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 1.4rem;
-    }
-
-    .skill-group-label {
-      font-family: var(--font-display);
-      font-size: 0.72rem;
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--teal);
-      margin-bottom: 0.8rem;
-    }
-
-    .skill-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.4rem;
-    }
-
-    .skill-pill {
-      font-size: 0.8rem;
-      color: var(--muted);
-      background: rgba(138,167,192,0.08);
-      border: 1px solid var(--border);
-      border-radius: 3px;
-      padding: 0.2rem 0.55rem;
-    }
-
-    /* ── ABOUT / EDUCATION ── */
-    .edu-block {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 1.8rem 2rem;
-      margin-bottom: 1.2rem;
-    }
-
-    .edu-school {
-      font-family: var(--font-display);
-      font-weight: 700;
-      font-size: 1rem;
-      color: var(--text);
-      margin-bottom: 0.2rem;
-    }
-
-    .edu-degree {
-      font-size: 0.9rem;
-      color: var(--muted);
-      margin-bottom: 0.8rem;
-    }
-
-    .edu-details {
-      display: flex;
-      gap: 1.5rem;
-      flex-wrap: wrap;
-    }
-
-    .edu-stat {
-      display: flex;
-      flex-direction: column;
-      gap: 0.1rem;
-    }
-
-    .edu-stat-label {
-      font-family: var(--font-display);
-      font-size: 0.65rem;
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
-
-    .edu-stat-value {
-      font-family: var(--font-display);
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: var(--teal);
-    }
-
-    /* ── CONTACT ── */
-    #contact {
-      padding: 5rem 2.5rem;
-      max-width: 860px;
-      margin: 0 auto;
-    }
-
-    .contact-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 1rem;
-    }
-
-    .contact-item {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 1.2rem 1.4rem;
-      text-decoration: none;
-      transition: border-color 0.2s, transform 0.2s;
-      display: flex;
-      flex-direction: column;
-      gap: 0.25rem;
-    }
-
-    .contact-item:hover {
-      border-color: var(--teal);
-      transform: translateY(-2px);
-    }
-
-    .contact-item-label {
-      font-family: var(--font-display);
-      font-size: 0.65rem;
-      font-weight: 600;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
-
-    .contact-item-value {
-      font-size: 0.9rem;
-      color: var(--text);
-    }
-
-    /* ── FOOTER ── */
-    footer {
-      border-top: 1px solid var(--border);
-      padding: 2rem 2.5rem;
-      text-align: center;
-    }
-
-    footer p {
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    /* ── STATUS BADGE ── */
-    .status-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      font-family: var(--font-display);
-      font-size: 0.72rem;
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      color: var(--teal);
-      background: var(--teal-dim);
-      border: 1px solid rgba(78,205,196,0.25);
-      border-radius: 20px;
-      padding: 0.25rem 0.75rem;
-    }
-
-    .status-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--teal);
-      animation: pulse 2s infinite;
-    }
-
-    @keyframes pulse {
-      0%, 100% { opacity: 1; }
-      50% { opacity: 0.3; }
-    }
-
-    /* ── RESPONSIVE ── */
-    @media (max-width: 600px) {
-      nav { padding: 1rem 1.25rem; }
-      .nav-links { gap: 1.2rem; }
-      .nav-links a { font-size: 0.75rem; }
-      #hero, .section, #contact { padding-left: 1.25rem; padding-right: 1.25rem; }
-      .instrument-panel { grid-template-columns: repeat(2, 1fr); }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .instrument-value { transition: none; }
-      .status-dot { animation: none; }
-    }
-  </style>
 </head>
 <body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top">Samuel Edwards</a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#work">Work</a>
+      <a class="opt" href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
 
-  <!-- NAV -->
-  <nav>
-    <a class="nav-logo" href="#hero">SE</a>
-    <ul class="nav-links">
-      <li><a href="#projects">Projects</a></li>
-      <li><a href="#skills">Skills</a></li>
-      <li><a href="#about">About</a></li>
-      <li><a href="#contact">Contact</a></li>
-    </ul>
-  </nav>
-
-  <!-- HERO -->
-  <section id="hero">
-    <p class="hero-eyebrow">Mechanical Engineering · UTEP · Class of 2027</p>
-    <h1>Building at the edge of <em>physical systems</em> and software.</h1>
-    <p class="hero-sub">
-      I'm Samuel Edwards — a senior ME student specializing in robotics, aerospace, and energy systems. 
-      I work where thermodynamic modeling meets hardware control, where a decision matrix ends in a competition win, 
-      and where a passive spring system becomes an intelligent actuator.
-    </p>
-    <div class="hero-links">
-      <a class="btn btn-primary" href="#projects">See the work</a>
-      <a class="btn btn-outline" href="https://linkedin.com/in/samuel-j-edwards" target="_blank" rel="noopener">LinkedIn</a>
-      <a class="btn btn-outline" href="https://github.com/hunting-goods-will" target="_blank" rel="noopener">GitHub</a>
-      <a class="btn btn-outline" href="mailto:sjedwards@miners.utep.edu">Email</a>
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <p class="label">Mechanical Engineering &amp; Mathematics · UTEP</p>
+        <h1>Samuel Edwards</h1>
+        <p class="lede">I design robot hardware and the real-time control and safety systems that run it, then test it until I know why it fails.</p>
+        <div class="meta">
+          <div><span class="label">Research</span><span>AIGIS Lab, UTEP</span></div>
+          <div><span class="label">Graduating</span><span>Spring 2028</span></div>
+          <div><span class="label">Based in</span><span>El Paso, Texas</span></div>
+        </div>
+        <div class="links">
+          <a class="arrow" href="https://www.linkedin.com/in/samuel-j-edwards">LinkedIn</a>
+          <a class="arrow" href="https://github.com/hunting-goods-will">GitHub</a>
+          <a href="#contact">Email</a>
+        </div>
+      </div>
+      <figure>
+        <video src="media/exo-loop.mp4" poster="media/exo-loop.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Samuel wearing the powered shoulder exoskeleton and raising his arm"></video>
+        <figcaption>Powered shoulder exoskeleton, worn test</figcaption>
+      </figure>
     </div>
   </section>
 
-  <hr class="divider" />
+  <section id="work" class="sec">
+    <div class="wrap">
+      <div class="sec-head"><h2>Selected work</h2><span class="label">2026</span></div>
 
-  <!-- PROJECTS -->
-  <section id="projects" class="section">
-    <p class="section-label">Engineering Work</p>
-    <h2>Projects</h2>
-
-    <!-- PROJECT 1: AIGIS -->
-    <div class="project-card">
-      <div class="project-meta">
-        <span class="tag">Active Research</span>
-        <span class="tag tag-muted">May 2026 – Present</span>
-        <span class="status-badge"><span class="status-dot"></span>In Progress</span>
-      </div>
-      <h3>Exoskeleton Actuator Control — AIGIS Lab, UTEP</h3>
-      <p class="project-role">Robotics Researcher · Architecture of Intelligence for Gaits and Integrated Systems Lab</p>
-      <p class="project-body">
-        Designing an <strong>intelligent actuator control system</strong> to transform a passive spring-based 
-        Ekso exoskeleton vest into an active torque-assisted system. The work spans the full stack: 
-        mechanical bracket design iterated through multiple CAD generations in Fusion 360, through to 
-        <strong>Raspberry Pi control software</strong> for real-time actuator operation with remote 
-        troubleshooting access via Linux.
-      </p>
-      <ul class="findings">
-        <li><strong>Problem:</strong> Passive spring systems can't adapt to dynamic gait loads or user intent in real time.</li>
-        <li><strong>Mechanical:</strong> Multiple CAD bracket iterations to integrate the actuator within the vest's structural constraints.</li>
-        <li><strong>Controls:</strong> Writing Raspberry Pi control software for real-time actuator operation; remote access for field troubleshooting.</li>
-        <li><strong>Lab focus:</strong> Dynamic locomotion and intelligent gait systems — hardware meets adaptive control.</li>
-      </ul>
-    </div>
-
-    <!-- PROJECT 2: ORC -->
-    <div class="project-card" id="orc-card">
-      <div class="project-meta">
-        <span class="tag">Thermodynamics</span>
-        <span class="tag tag-muted">Spring 2026</span>
-        <span class="tag tag-muted">MATLAB · CoolProp</span>
-      </div>
-      <h3>Organic Rankine Cycle — Waste Heat Recovery Optimization</h3>
-      <p class="project-role">Systems Analyst & MATLAB Developer · MECH 3312 Thermodynamics, UTEP</p>
-      <p class="project-body">
-        Modeled and optimized a 4-component ORC to recover industrial waste heat (150°C source, 25°C sink) 
-        using MATLAB and the CoolProp thermophysical property library. Selected working fluid R1233zd(E) 
-        via a weighted decision matrix across 5 criteria. Then swept evaporator temperature from 35°C to 140°C 
-        in 1°C increments to find the thermodynamic optimum — moving well beyond the assumed baseline.
-      </p>
-
-      <!-- INSTRUMENT PANEL -->
-      <div class="instrument-panel" id="instrument-panel">
-        <div class="instrument">
-          <span class="instrument-label">Thermal Efficiency</span>
-          <span class="instrument-value" data-target="17.01%">17.01%</span>
-          <span class="instrument-sub">↑ from 12.82% baseline</span>
+      <article class="feature">
+        <div class="media">
+          <figure>
+            <video src="media/exo-demo.mp4" poster="media/exo-demo.jpg" controls muted playsinline preload="metadata"></video>
+            <figcaption>Worn test. The motor at the shoulder adds lifting torque.</figcaption>
+          </figure>
         </div>
-        <div class="instrument">
-          <span class="instrument-label">Pressure Ratio</span>
-          <span class="instrument-value" data-target="14.82">14.82</span>
-          <span class="instrument-sub">optimized T_evap = 140°C</span>
+        <div>
+          <div class="meta-line"><span class="label">AIGIS Lab, UTEP</span><span class="label">Jun 2026 – present</span><span class="label">Research in progress</span></div>
+          <h3>Powered Shoulder Exoskeleton</h3>
+          <p class="what">Adding a motor to a passive exoskeleton vest so it carries part of the load during overhead work, with no setup or user input needed.</p>
+          <div class="block"><span class="label">My part</span><p>I designed the actuator mount and brackets, designed the controller and its safety system, and led the software build and all bench and worn testing, under Dr. Jeeseop Kim.</p></div>
+          <dl class="spec">
+            <div><dt>Control loop</dt><dd>500 Hz on a Raspberry Pi 4B</dd></div>
+            <div><dt>Worst-case timing delay</dt><dd>981–1,430 µs → 165–240 µs with a real-time Linux kernel</dd></div>
+            <div><dt>30-minute stress test</dt><dd>899,994 message exchanges with the motor, 0 failures</dd></div>
+            <div><dt>Safety</dt><dd>10 ms watchdog and hardware e-stop</dd></div>
+            <div><dt>Tests of the current controller</dt><dd>20 runs (2 bench, 18 worn), 0 safety faults</dd></div>
+          </dl>
+          <div class="block"><span class="label">What went wrong</span><p>The first live test broke the 3D-printed mount. The part was fine; the software sent the torque straight to its 2.0 N·m limit instead of ramping up. I added a 4.0 N·m/s ramp limit to the controller and reinforced the mount, and it has not failed since.</p></div>
+          <p class="tools">Python · PREEMPT_RT Linux · RS-485 · Fusion 360 · 3D printing</p>
         </div>
-        <div class="instrument">
-          <span class="instrument-label">Net Work Output</span>
-          <span class="instrument-value" data-target="37.79">37.79 kJ/kg</span>
-          <span class="instrument-sub">↑ from 26.49 kJ/kg</span>
+      </article>
+
+      <article class="feature wide">
+        <div class="media">
+          <figure><img src="media/rover-iso-a.jpg" alt="Isometric CAD view of the six-wheel rover with linear-actuator legs" loading="lazy" width="1600" height="1350"></figure>
+          <div class="pair">
+            <figure><img src="media/rover-top.jpg" alt="Top view of the rover CAD" loading="lazy" width="1600" height="1186"></figure>
+            <figure><img src="media/rover-iso-b.jpg" alt="Second isometric view of the rover CAD" loading="lazy" width="1600" height="1371"></figure>
+          </div>
+          <figcaption>Full assembly in Fusion 360</figcaption>
         </div>
-        <div class="instrument">
-          <span class="instrument-label">Working Fluid</span>
-          <span class="instrument-value" style="font-size:1rem;">R1233zd(E)</span>
-          <span class="instrument-sub">GWP = 1, non-flammable</span>
+        <div>
+          <div class="meta-line"><span class="label">AIGIS Lab, UTEP</span><span class="label">NASA-funded</span><span class="label">Build in progress</span></div>
+          <h3>Terrain-Adaptive Rover</h3>
+          <p class="what">A 1 × 1 × 1 m autonomous rover whose legs change length with linear actuators, so it can adjust its stance to the ground it is driving on.</p>
+          <div class="block"><span class="label">My part</span><p>I designed the complete rover. A teammate uses my design in simulation to learn the best leg length for each type of terrain. I sourced all the parts, and the build is underway.</p></div>
+          <dl class="spec">
+            <div><dt>Envelope</dt><dd>1 × 1 × 1 m</dd></div>
+            <div><dt>Drive</dt><dd>6 wheels</dd></div>
+            <div><dt>Adjustable legs</dt><dd>Linear actuators</dd></div>
+            <div><dt>Status</dt><dd>Design complete, parts ordered, build underway</dd></div>
+          </dl>
+          <p class="tools">Fusion 360 · Mechanism design · BOM sourcing</p>
         </div>
-      </div>
+      </article>
 
-      <ul class="findings">
-        <li><strong>Optimization insight:</strong> Efficiency increases monotonically with evaporating temperature up to the feasibility limit — the constraint isn't the cycle math, it's the minimum approach temperature to the heat source.</li>
-        <li><strong>Pinch-point finding:</strong> At 1 kg/s cooling flow, the condenser cold-end pinch went negative (infeasible). At 10 kg/s it resolves, but at 1.019 K — technically feasible, practically borderline, and a real capital cost problem for actual deployment.</li>
-        <li><strong>Cross-validation:</strong> 1.66 pp divergence between MATLAB and PocketTHERM traced to heat exchanger modeling methodology, not error — MATLAB applies effectiveness as a multiplier; PocketTHERM enforces full pinch-point temperature profiles.</li>
-        <li><strong>Code:</strong> Full MATLAB source available on <a href="https://github.com/hunting-goods-will/orc-waste-heat-recovery" target="_blank" style="color:var(--teal);">GitHub</a>.</li>
-      </ul>
-    </div>
-
-    <!-- PROJECT 3: VEX -->
-    <div class="project-card">
-      <div class="project-meta">
-        <span class="tag">Robotics</span>
-        <span class="tag tag-muted">Aug 2023 – Mar 2024</span>
-        <span class="tag tag-muted">VEXcode C++ · Fusion 360</span>
-      </div>
-      <h3>VEX Robotics V5 — Over Under Competition Robot</h3>
-      <p class="project-role">Mechanical Designer & Programmer · Team 18020A, El Paso TX</p>
-      <p class="project-body">
-        Designed and built a full competition robot from scratch — drivetrain architecture, launch mechanism, 
-        pneumatics integration, CG analysis, and autonomous/driver-controlled programming. Every major 
-        decision was made under hard constraints: 18"×18"×18" volume, 8 motors, 1 pneumatic tank.
-      </p>
-      <ul class="findings">
-        <li><strong>Drivetrain:</strong> Evaluated 4 configurations via weighted decision matrix. H-Drive scored 14/15 for lateral mobility. Gear ratio adjusted 4:1 → 1:4, yielding 20% speed increase with acceptable push trade-off.</li>
-        <li><strong>Launch system:</strong> Elastic catapult failed under cyclic load — axle bending, 2–4 ft range, repeatability issues. Redesigned around flywheel: 8–12 ft range, continuous fire, consistent velocity.</li>
-        <li><strong>Pneumatics:</strong> Piston angle misalignment diagnosed as root cause of insufficient deployment force. Reoriented geometry, replaced tubing — force direction proved as critical as magnitude.</li>
-        <li><strong>CG analysis:</strong> Rear-heavy CG from flywheel and air tank caused tipping in contact. Relocated battery and brain forward, added traversal sleds, lowered flywheel height.</li>
-        <li><strong>Results:</strong> 2× Tournament Champion · 2× Design Award · Judges Award</li>
-      </ul>
-    </div>
-
-    <!-- PROJECT 4: Monitor Mount -->
-    <div class="project-card">
-      <div class="project-meta">
-        <span class="tag">Mechanical Design</span>
-        <span class="tag tag-muted">Spring 2026</span>
-        <span class="tag tag-muted">Fusion 360 · FEA · Shigley's</span>
-      </div>
-      <h3>Adjustable Monitor Mount — Structural Design & FEA Validation</h3>
-      <p class="project-role">Lead Analyst · MECH 3334 Mechanical Design, UTEP</p>
-      <p class="project-body">
-        Designed a height-adjustable monitor mount with a spring counterbalance mechanism, validated 
-        through hand calculations (Shigley's) and Autodesk Fusion 360 FEA. Two-stage verification: 
-        analytical baseline first, simulation second — FEA results confirmed within expected range.
-      </p>
-      <ul class="findings">
-        <li><strong>Load case:</strong> 70 N monitor at 150 mm cantilever arm, 300 mm vertical travel range.</li>
-        <li><strong>Results:</strong> Von Mises stress 8.601 MPa (FEA) vs 6.46 MPa (hand calc) — 33% delta consistent with 3D boundary effects not captured by Euler-Bernoulli. Factor of safety 32.1. Max deflection 0.045 mm vs 2.0 mm limit.</li>
-        <li><strong>Material rationale:</strong> Steel for fixed column/clamp (rigidity), 6061-T6 aluminum for moving assembly (minimize spring preload requirement, stay within ≤2 kg target).</li>
-        <li><strong>Budget:</strong> $85.50 total BOM from McMaster-Carr, under $100 constraint.</li>
-      </ul>
+      <article class="feature">
+        <div class="media">
+          <figure class="plate"><img src="media/fault-step.png" alt="Joint angle and torque over time for the baseline and the rate-limited controller during one high-severity fault" loading="lazy" width="1584" height="605"></figure>
+          <figure class="plate"><img src="media/fault-sweep.png" alt="Overshoot reduction and settling change across 400 fault sizes" loading="lazy" width="1584" height="605"></figure>
+          <figcaption>Top: one large fault. Bottom: 400-point sweep from my independent model.</figcaption>
+        </div>
+        <div>
+          <div class="meta-line"><span class="label">Independent project</span><span class="label">Aug – Nov 2026</span></div>
+          <h3>Actuator Fault Control in NVIDIA Isaac Lab</h3>
+          <p class="what">When a motor fault makes a joint's torque jump, the joint swings past its target. I built that scenario from scratch in Isaac Lab and tested a controller that ramps torque and pauses the ramp when the joint moves too fast.</p>
+          <dl class="spec">
+            <div><dt>Peak overshoot</dt><dd>−22.5% on average, lower in 64 of 64 paired trials</dd></div>
+            <div><dt>Largest faults (top quarter)</dt><dd>−55.6% on average</dd></div>
+            <div><dt>Independent check</dt><dd>NumPy model from first principles matched Isaac Lab (3.03% vs 3.04%)</dd></div>
+          </dl>
+          <div class="block"><span class="label">What I caught</span><p>My check showed most of the benefit comes from the pause, not the ramp: the ramp alone gives at most about 19%. It also showed an apparent settling-time gain was an artifact of how settling time is measured, so I report it as one.</p></div>
+          <p class="links"><a class="arrow" href="https://github.com/hunting-goods-will/fault_control">Code on GitHub</a></p>
+          <p class="tools">Isaac Lab · Isaac Sim / PhysX · PyTorch · NumPy</p>
+        </div>
+      </article>
     </div>
   </section>
 
-  <hr class="divider" />
+  <section id="more" class="sec">
+    <div class="wrap">
+      <div class="sec-head"><h2>More projects</h2><span class="label">Analysis · controls · design</span></div>
+      <div class="index">
 
-  <!-- SKILLS -->
-  <section id="skills" class="section">
-    <p class="section-label">Tools & Capabilities</p>
-    <h2>Technical Skills</h2>
-    <div class="skills-grid">
-      <div class="skill-group">
-        <p class="skill-group-label">CAD & Simulation</p>
-        <div class="skill-list">
-          <span class="skill-pill">Autodesk Fusion 360</span>
-          <span class="skill-pill">Static Stress FEA</span>
-          <span class="skill-pill">ANSYS CFD</span>
-          <span class="skill-pill">Mesh Refinement</span>
-        </div>
-      </div>
-      <div class="skill-group">
-        <p class="skill-group-label">Programming</p>
-        <div class="skill-list">
-          <span class="skill-pill">MATLAB</span>
-          <span class="skill-pill">Simulink</span>
-          <span class="skill-pill">Python</span>
-          <span class="skill-pill">C++</span>
-          <span class="skill-pill">Java</span>
-          <span class="skill-pill">Linux</span>
-          <span class="skill-pill">CoolProp</span>
-        </div>
-      </div>
-      <div class="skill-group">
-        <p class="skill-group-label">Hardware & Fabrication</p>
-        <div class="skill-list">
-          <span class="skill-pill">Raspberry Pi</span>
-          <span class="skill-pill">Arduino</span>
-          <span class="skill-pill">Tormach CNC Mill</span>
-          <span class="skill-pill">Manual Mill</span>
-          <span class="skill-pill">FDM 3D Printing</span>
-          <span class="skill-pill">Pneumatics</span>
-        </div>
-      </div>
-      <div class="skill-group">
-        <p class="skill-group-label">Engineering Methods</p>
-        <div class="skill-list">
-          <span class="skill-pill">Thermodynamic Modeling</span>
-          <span class="skill-pill">Pinch-Point Analysis</span>
-          <span class="skill-pill">Drivetrain Analysis</span>
-          <span class="skill-pill">Failure Mode Review</span>
-          <span class="skill-pill">Decision Matrix</span>
-          <span class="skill-pill">Shigley's Design</span>
-        </div>
-      </div>
-    </div>
-  </section>
+        <article class="item">
+          <div class="thumb"><img src="media/sat-hotcase.png" alt="Hottest temperature of each unit before and after the radiator redesign" loading="lazy"></div>
+          <div>
+            <span class="label">AERO 5334 Space Systems Design · Fall 2026</span>
+            <h3>Satellite Thermal Analysis</h3>
+            <p class="desc">Thermal models of a small inspection satellite in a 550 km sun-synchronous orbit. I ran the team's thermal analysis and found the baseline design overheating.</p>
+            <details>
+              <summary>Models and remaining risk</summary>
+              <div class="inner">
+                <p>Steady-state hot and cold cases plus a three-orbit transient in ANSYS Mechanical, with orbital heating computed in Python. The cold case needs about 14 W of heaters. I flagged that the battery still runs close to its limit (39.7 °C against 40 °C) and recommended separating it thermally from the sun-facing panel.</p>
+                <figure class="plate"><img src="media/sat-contours.png" alt="ANSYS temperature contours for the hot and cold cases" loading="lazy"></figure>
+                <figure class="plate"><img src="media/sat-transient.png" alt="Unit temperatures over three orbits" loading="lazy"></figure>
+              </div>
+            </details>
+          </div>
+          <dl class="spec side">
+            <div><dt>Baseline, hot case</dt><dd>units 78–93 °C</dd></div>
+            <div><dt>Radiator</dt><dd>0.067 → 0.413 m²</dd></div>
+            <div><dt>Redesign, hot case</dt><dd>units 22–44 °C</dd></div>
+            <div><dt>Hand calc vs ANSYS</dt><dd>within 2.2 K hot, 0.8 K cold</dd></div>
+          </dl>
+        </article>
 
-  <hr class="divider" />
+        <article class="item">
+          <div class="thumb cover"><img src="media/franka.jpg" alt="Franka Research 3 robot arm mounted on an aluminum frame in the lab" loading="lazy"></div>
+          <div>
+            <span class="label">AIGIS Lab, UTEP · Sep 2026</span>
+            <h3>Franka Research 3 Arm Control</h3>
+            <p class="desc">Brought up a 7-joint research arm for low-level control without ROS: set up a real-time Linux workstation, built the libfranka library from source, and wrote C++ programs that move the arm by joint angles and by kinematics.</p>
+          </div>
+          <dl class="spec side">
+            <div><dt>Control loop</dt><dd>1 kHz</dd></div>
+            <div><dt>Interface</dt><dd>libfranka, C++, no ROS</dd></div>
+          </dl>
+        </article>
 
-  <!-- ABOUT -->
-  <section id="about" class="section">
-    <p class="section-label">Background</p>
-    <h2>About</h2>
+        <article class="item">
+          <div class="thumb"><video src="media/hopper.mp4" poster="media/hopper.jpg" muted loop playsinline autoplay preload="metadata" aria-label="Simulated one-legged hopper robot hopping forward"></video></div>
+          <div>
+            <span class="label">Independent project · 2026</span>
+            <h3>Learning to Hop</h3>
+            <p class="desc">Trained a simulated one-legged robot to hop forward with reinforcement learning (PPO) in MuJoCo.</p>
+          </div>
+          <dl class="spec side">
+            <div><dt>Simulator</dt><dd>MuJoCo</dd></div>
+            <div><dt>Method</dt><dd>PPO, Stable-Baselines3</dd></div>
+          </dl>
+        </article>
 
-    <div class="edu-block">
-      <p class="edu-school">University of Texas at El Paso</p>
-      <p class="edu-degree">B.S. Mechanical Engineering · Minors in Math, Electrical Engineering, Robotics & Autonomous Systems, Biomedical Engineering</p>
-      <div class="edu-details">
-        <div class="edu-stat">
-          <span class="edu-stat-label">GPA</span>
-          <span class="edu-stat-value">3.75</span>
-        </div>
-        <div class="edu-stat">
-          <span class="edu-stat-label">Graduation</span>
-          <span class="edu-stat-value">Spring 2027</span>
-        </div>
-        <div class="edu-stat">
-          <span class="edu-stat-label">Track</span>
-          <span class="edu-stat-value">Accelerated BS/MS</span>
-        </div>
-        <div class="edu-stat">
-          <span class="edu-stat-label">Languages</span>
-          <span class="edu-stat-value">English · Spanish</span>
-        </div>
-      </div>
-    </div>
+        <article class="item">
+          <div class="thumb"><img src="media/orc-ts.png" alt="Temperature-entropy diagram of the optimized cycle" loading="lazy"></div>
+          <div>
+            <span class="label">MECH 3312 Thermodynamics · Spring 2026 · team of 5</span>
+            <h3>Waste Heat to Power</h3>
+            <p class="desc">Modeled an organic Rankine cycle that turns 150 °C factory waste heat into power, and tuned it for efficiency in MATLAB.</p>
+            <details>
+              <summary>The design that could not work</summary>
+              <div class="inner"><p>Checking the condenser showed that at the given 1 kg/s of cooling water, the temperatures crossed: the design was physically impossible. Raising the flow to 10 kg/s fixed it, but left only a 1.0 K margin, which I flagged as a cost risk.</p></div>
+            </details>
+          </div>
+          <dl class="spec side">
+            <div><dt>Thermal efficiency</dt><dd>12.82% → 17.01%</dd></div>
+            <div><dt>Cooling flow</dt><dd>1 kg/s infeasible → 10 kg/s</dd></div>
+          </dl>
+        </article>
 
-    <div class="edu-block">
-      <p class="edu-school">Honors & Organizations</p>
-      <p class="edu-degree" style="margin-bottom:0.6rem;">Scholarships</p>
-      <div class="skill-list" style="margin-bottom:1rem;">
-        <span class="skill-pill">John K. & Rebecca W. Baird Presidential Scholarship</span>
-        <span class="skill-pill">Steffen E. Palko Presidential Scholarship</span>
-        <span class="skill-pill">Huitt-Zollars Engineering Scholarship</span>
-        <span class="skill-pill">HSF Scholar</span>
-      </div>
-      <p class="edu-degree" style="margin-bottom:0.6rem;">Organizations</p>
-      <div class="skill-list">
-        <span class="skill-pill">ASME</span>
-        <span class="skill-pill">SHPE</span>
-        <span class="skill-pill">Orion Robotics Club</span>
-      </div>
-    </div>
+        <article class="item">
+          <div class="thumb"><img src="media/mount-cad.png" alt="CAD render of the height-adjustable monitor mount" loading="lazy"></div>
+          <div>
+            <span class="label">MECH 3334 Mechanical Design · Spring 2026 · team of 6</span>
+            <h3>Height-Adjustable Monitor Mount</h3>
+            <p class="desc">I ran the team's full strength check: hand calculations from Shigley's methods, then a Fusion 360 simulation.</p>
+            <details>
+              <summary>Why the two methods differ</summary>
+              <div class="inner">
+                <p>Both show a large margin. The simulation reads higher stress and deflection because it includes stress concentrations and flexible supports that the hand formulas leave out.</p>
+                <div class="two">
+                  <figure><img src="media/mount-hand.jpg" alt="Hand calculation sheet" loading="lazy"></figure>
+                  <figure><img src="media/mount-fea.jpg" alt="Fusion 360 stress simulation" loading="lazy"></figure>
+                </div>
+              </div>
+            </details>
+          </div>
+          <dl class="spec side">
+            <div><dt>Safety factor (2.5 required)</dt><dd>42.7 hand · 32.1 FEA</dd></div>
+            <div><dt>Tip deflection (2.0 mm max)</dt><dd>0.029 mm hand · 0.045 mm FEA</dd></div>
+          </dl>
+        </article>
 
-    <p class="project-body" style="margin-top:1.5rem;">
-      My work sits at the overlap of physical systems and intelligent control — thermodynamic optimization, 
-      robotic actuation, and the kind of debugging that requires understanding both the math and 
-      the hardware simultaneously. I've spent three years teaching robotics across three states, 
-      which means I've explained complex systems to non-technical audiences more times than I can count. 
-      I'm on an accelerated BS/MS path and have a firm opinion that each degree should enter a 
-      genuinely new discipline.
-    </p>
-  </section>
+        <article class="item">
+          <div class="thumb cover"><img src="media/vex.jpg" alt="VEX V5 competition robot" loading="lazy"></div>
+          <div>
+            <span class="label">Earlier work · 2023–24</span>
+            <h3>VEX V5 Competition Robot</h3>
+            <p class="desc">Mechanical designer and programmer. Rebuilt the launcher from a catapult to a flywheel.</p>
+          </div>
+          <dl class="spec side">
+            <div><dt>Launch range</dt><dd>2–4 ft → 8–12 ft</dd></div>
+            <div><dt>Results</dt><dd>2 tournament wins, 2 design awards</dd></div>
+          </dl>
+        </article>
 
-  <hr class="divider" />
+        <article class="item">
+          <div class="thumb cover"><img src="media/g1.jpg" alt="Unitree G1 humanoid robot on its support frame in the lab" loading="lazy"></div>
+          <div>
+            <span class="label">Up next · 2027</span>
+            <h3>Humanoid Robots</h3>
+            <p class="desc">The lab has two Unitree G1 humanoids. A humanoid project is my planned next step after the exoskeleton.</p>
+          </div>
+          <dl class="spec side">
+            <div><dt>Status</dt><dd>Planned</dd></div>
+          </dl>
+        </article>
 
-  <!-- CONTACT -->
-  <section id="contact">
-    <div style="max-width:860px; margin:0 auto; padding: 0 0 2rem;">
-      <p class="section-label">Get in Touch</p>
-      <h2>Contact</h2>
-    </div>
-    <div style="max-width:860px; margin:0 auto;">
-      <div class="contact-grid">
-        <a class="contact-item" href="mailto:sjedwards@miners.utep.edu">
-          <span class="contact-item-label">Email</span>
-          <span class="contact-item-value">sjedwards@miners.utep.edu</span>
-        </a>
-        <a class="contact-item" href="tel:9155264204">
-          <span class="contact-item-label">Phone</span>
-          <span class="contact-item-value">(915) 526-4204</span>
-        </a>
-        <a class="contact-item" href="https://linkedin.com/in/samuel-j-edwards" target="_blank" rel="noopener">
-          <span class="contact-item-label">LinkedIn</span>
-          <span class="contact-item-value">samuel-j-edwards</span>
-        </a>
-        <a class="contact-item" href="https://github.com/hunting-goods-will" target="_blank" rel="noopener">
-          <span class="contact-item-label">GitHub</span>
-          <span class="contact-item-value">hunting-goods-will</span>
-        </a>
       </div>
     </div>
   </section>
 
-  <footer>
-    <p>Samuel Edwards · Mechanical Engineering · UTEP · 2026</p>
-  </footer>
+  <section id="about" class="sec">
+    <div class="wrap">
+      <div class="sec-head"><h2>About</h2></div>
+      <div class="about">
+        <div class="prose">
+          <p>I'm a student at the University of Texas at El Paso, working toward degrees in mechanical engineering and mathematics. Most of my time goes to the AIGIS Lab, where I work on wearable and legged robots with Dr. Jeeseop Kim.</p>
+          <p>I like hardware problems where the cause isn't where it looks: a broken bracket that turns out to be a software bug, or a result that turns out to come from the way it was measured. I'm looking for summer 2027 internships in robotics, controls, and test engineering.</p>
+          <p>For three summers I taught robotics to more than 100 students in Texas, New Mexico, and California with Think 8020EDU.</p>
+        </div>
+        <div class="facts">
+          <div><span class="label">Education</span><p>B.S. Mechanical Engineering and B.S. Mathematics, UTEP, expected Spring 2028. GPA 3.8.</p></div>
+          <div><span class="label">Minors</span><p>Electrical Engineering, Robotics &amp; Autonomous Systems, Biomedical Engineering</p></div>
+          <div><span class="label">Tools</span><p>Python, C++, MATLAB, Simulink, Isaac Lab, MuJoCo, PyTorch, ANSYS, Fusion 360, SolidWorks, Raspberry Pi, real-time Linux</p></div>
+          <div><span class="label">Honors</span><p>HSF Scholar · Steffen E. Palko and John K. &amp; Rebecca W. Baird Presidential Scholarships · Huitt-Zollars Engineering Scholarship</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-  <!-- INSTRUMENT PANEL SCROLL ANIMATION -->
-  <script>
-    const panel = document.getElementById('instrument-panel');
-    const values = panel.querySelectorAll('.instrument-value');
+  <section id="contact" class="sec contact">
+    <div class="wrap">
+      <div class="sec-head"><h2>Contact</h2></div>
+      <div class="email-line">
+        <span class="email" id="email">sjedwards@miners.utep.edu</span>
+        <button class="copy" id="copy" type="button">Copy</button>
+        <span class="copied" id="copied" aria-live="polite"></span>
+      </div>
+      <div class="links">
+        <a class="arrow" href="https://www.linkedin.com/in/samuel-j-edwards">LinkedIn</a>
+        <a class="arrow" href="https://github.com/hunting-goods-will">GitHub</a>
+      </div>
+    </div>
+  </section>
+</main>
 
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          values.forEach((el, i) => {
-            setTimeout(() => el.classList.add('visible'), i * 120);
-          });
-          observer.unobserve(panel);
-        }
-      });
-    }, { threshold: 0.3 });
+<footer><div class="wrap"><span>Samuel Edwards</span><span>El Paso, Texas · Updated November 2026</span></div></footer>
 
-    observer.observe(panel);
-  </script>
+<script>
+(function () {
+  var btn = document.getElementById('copy'), out = document.getElementById('copied'), email = document.getElementById('email');
+  btn.addEventListener('click', function () {
+    var text = email.textContent.trim();
+    var done = function () { out.textContent = 'Copied'; setTimeout(function () { out.textContent = ''; }, 2000); };
+    var fallback = function () {
+      var r = document.createRange(); r.selectNodeContents(email);
+      var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      out.textContent = 'Selected';
+    };
+    try { navigator.clipboard.writeText(text).then(done, fallback); } catch (e) { fallback(); }
+  });
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.querySelectorAll('video[autoplay]').forEach(function (v) { v.removeAttribute('autoplay'); v.pause(); v.controls = true; });
+  }
+})();
+</script>
 
 </body>
 </html>
